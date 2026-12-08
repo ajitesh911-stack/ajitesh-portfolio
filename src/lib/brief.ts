@@ -5,6 +5,7 @@ export type BriefData = {
   deadline?: string;
   type: string;
   details: string;
+  consent?: string;
 };
 
 export function buildBrief(data: BriefData) {
@@ -13,6 +14,7 @@ export function buildBrief(data: BriefData) {
     `Email: ${data.email.trim()}`,
     `Business: ${data.business?.trim() || "Not provided"}`,
     `Project type: ${data.type}`,
+    ...(data.consent ? ["Founding terms accepted: Yes (testimonial, case study, feedback call)"] : []),
     `Deadline: ${data.deadline?.trim() || "Flexible"}`,
     "",
     "What I want to build:",

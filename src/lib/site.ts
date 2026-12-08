@@ -5,6 +5,41 @@ export const site = {
   whatsapp: "",
 };
 
+// Founding Client Program: update spotsTaken as you accept projects, or set enabled to false to hide everything.
+export const foundingOffer = {
+  enabled: true,
+  round: 1,
+  spotsTotal: 10,
+  spotsTaken: 0,
+  title: "Founding Client Program",
+  headline: "Your first project with me is free.",
+  summary:
+    "I’m building my freelance practice and want my first clients to be people who are thrilled with the result. So for a limited number of projects, I’ll build your website, dashboard or MVP at no cost.",
+  free: [
+    "A Launch UI build (website, landing page, dashboard or prototype)",
+    "Or a small full-stack MVP with sign-in and a database",
+    "Testing, mobile checks and deployment on free hosting",
+    "Full source code in your repository",
+    "Two weeks of bug fixes after launch",
+  ],
+  ask: [
+    "An honest written or video testimonial",
+    "Permission to show the project as a case study",
+    "A 15-minute feedback call after launch",
+    "An introduction to others if you’re happy",
+  ],
+  notIncluded: [
+    "Third-party costs such as domains, paid APIs or premium hosting",
+    "New features after handover (available at founding-client rates)",
+  ],
+  fineprint:
+    "Spots are limited and I pick projects I can deliver well within about 2–4 days of work. Founding clients keep a discounted rate for future work.",
+};
+
+export function foundingSpotsLeft() {
+  return Math.max(foundingOffer.spotsTotal - foundingOffer.spotsTaken, 0);
+}
+
 export type ProjectId = "configurator" | "analytics" | "booking" | "property";
 
 export const projects: {
@@ -144,6 +179,16 @@ export const checklist = [
 
 export const faqs = [
   {
+    q: "Why would you build my project for free?",
+    founding: true,
+    a: "I’m growing my freelance practice. Real projects, honest testimonials and referrals are worth more to me right now than a fee. In return, you get the same quality and process as a paid project.",
+  },
+  {
+    q: "What’s the catch with the free build?",
+    founding: true,
+    a: "There’s no hidden fee. The scope is agreed up front and fits about 2–4 days of work. You cover third-party costs like a domain, and I ask for a testimonial and permission to show the project. Extra features later are paid, at a discounted founding-client rate.",
+  },
+  {
     q: "Is 2 days guaranteed?",
     a: "It is a typical timeline for a clearly scoped build. Before starting, I confirm whether the scope fits. Delays in feedback, access or content can move the date.",
   },
@@ -161,7 +206,7 @@ export const faqs = [
   },
   {
     q: "Who owns the code?",
-    a: "You do, after the agreed payment. The project is delivered to your repository with documentation so development can continue.",
+    a: "You do. The project is delivered to your repository with documentation so development can continue — for founding clients too.",
   },
   {
     q: "What about changes after launch?",

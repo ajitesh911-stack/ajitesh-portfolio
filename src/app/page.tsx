@@ -3,9 +3,14 @@ import { ProjectBrief } from "@/components/project-brief";
 import { ProjectDemo } from "@/components/project-demo";
 import { SiteEffects } from "@/components/site-effects";
 import { TechSphere } from "@/components/tech-sphere";
-import { capabilities, checklist, faqs, packages, projects, reasons, site, skills, steps, strengths } from "@/lib/site";
+import { capabilities, checklist, faqs, foundingOffer, foundingSpotsLeft, packages, projects, reasons, site, skills, steps, strengths } from "@/lib/site";
 
 export default function Home() {
+  const founding = foundingOffer.enabled && foundingSpotsLeft() > 0;
+  const spotsLeft = foundingSpotsLeft();
+  const n = (value: number) => String(founding ? value + 1 : value).padStart(2, "0");
+  const visibleFaqs = faqs.filter((item) => founding || !item.founding);
+
   return (
     <>
       <SiteEffects />
@@ -17,6 +22,7 @@ export default function Home() {
           <a href="#work">Work</a>
           <a href="#capabilities">Services</a>
           <a href="#about">About</a>
+          {founding && <a href="#founding">Free build</a>}
           <a href="#process">Process</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -26,7 +32,13 @@ export default function Home() {
       <main id="top">
         <section className="hero shell">
           <div className="hero-copy">
-            <p className="status"><i aria-hidden="true" /> Available for freelance projects</p>
+            {founding ? (
+              <a className="status" href="#founding">
+                <i aria-hidden="true" /> Founding clients: free builds · {spotsLeft} of {foundingOffer.spotsTotal} spots left
+              </a>
+            ) : (
+              <p className="status"><i aria-hidden="true" /> Available for freelance projects</p>
+            )}
             <h1>
               Hi, I’m Ajitesh. <span className="gradient-text">I build web apps in days</span>, not months.
             </h1>
@@ -138,11 +150,50 @@ export default function Home() {
           ))}
         </section>
 
+        {founding && (
+          <section id="founding" className="shell section">
+            <div className="founding spotlight" data-reveal>
+              <div className="founding-intro">
+                <p className="eyebrow"><b>04</b> {foundingOffer.title} · Round {foundingOffer.round}</p>
+                <h2>{foundingOffer.headline}</h2>
+                <p>{foundingOffer.summary}</p>
+                <div className="spots" aria-label={`${spotsLeft} of ${foundingOffer.spotsTotal} spots left`}>
+                  <div className="spots-bar">
+                    {Array.from({ length: foundingOffer.spotsTotal }, (_, index) => (
+                      <span key={index} className={index < foundingOffer.spotsTaken ? "taken" : ""} />
+                    ))}
+                  </div>
+                  <strong>{spotsLeft} of {foundingOffer.spotsTotal} free spots left</strong>
+                </div>
+                <a className="button primary" href="#contact">Apply for a free build</a>
+              </div>
+              <div className="founding-terms">
+                <div>
+                  <h3>You get, free</h3>
+                  <ul className="terms-yes">{foundingOffer.free.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+                <div>
+                  <h3>I ask in return</h3>
+                  <ul className="terms-ask">{foundingOffer.ask.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+                <div>
+                  <h3>Not included</h3>
+                  <ul className="terms-no">{foundingOffer.notIncluded.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+                <p className="fineprint">{foundingOffer.fineprint}</p>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section id="services" className="shell section">
           <div className="section-head" data-reveal>
-            <p className="eyebrow"><b>04</b> Packages</p>
+            <p className="eyebrow"><b>{n(4)}</b> Packages</p>
             <h2>Clear scope. Fast delivery.</h2>
-            <p>Timelines are typical for well-defined scopes. Before starting, I confirm what can realistically be delivered.</p>
+            <p>
+              Timelines are typical for well-defined scopes. Before starting, I confirm what can realistically be delivered.
+              {founding && " Founding clients get Launch UI or a small MVP free."}
+            </p>
           </div>
           <div className="cards three">
             {packages.map((item, index) => (
@@ -165,7 +216,7 @@ export default function Home() {
 
         <section id="process" className="shell section">
           <div className="section-head" data-reveal>
-            <p className="eyebrow"><b>05</b> Process</p>
+            <p className="eyebrow"><b>{n(5)}</b> Process</p>
             <h2>How we go from idea to launch.</h2>
           </div>
           <ol className="process">
@@ -179,7 +230,7 @@ export default function Home() {
 
         <section className="shell section quality">
           <div data-reveal>
-            <p className="eyebrow"><b>06</b> Every project</p>
+            <p className="eyebrow"><b>{n(6)}</b> Every project</p>
             <h2>What you receive</h2>
             <p>Not just a pretty demo — a project you can keep growing.</p>
           </div>
@@ -188,11 +239,11 @@ export default function Home() {
 
         <section id="faq" className="shell section faq">
           <div className="section-head" data-reveal>
-            <p className="eyebrow"><b>07</b> FAQ</p>
+            <p className="eyebrow"><b>{n(7)}</b> FAQ</p>
             <h2>Questions before we start</h2>
           </div>
           <div className="faq-list">
-            {faqs.map((item) => (
+            {visibleFaqs.map((item) => (
               <details key={item.q} data-reveal>
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>
@@ -204,19 +255,27 @@ export default function Home() {
         <section className="shell cta-band" data-reveal>
           <div>
             <h2>Have an idea? Let’s ship it this week.</h2>
-            <p>Tell me what you need and I’ll come back with a clear plan, timeline and quote.</p>
+            <p>
+              {founding
+                ? `Only ${spotsLeft} free founding-client spots left in this round. Tell me what you need.`
+                : "Tell me what you need and I’ll come back with a clear plan, timeline and quote."}
+            </p>
           </div>
-          <a className="button primary" href="#contact">Start a project</a>
+          <a className="button primary" href="#contact">{founding ? "Claim a free spot" : "Start a project"}</a>
         </section>
 
         <section id="contact" className="shell section contact">
           <div data-reveal>
             <p className="eyebrow">Contact</p>
             <h2>Let’s build yours.</h2>
-            <p>Send a short brief. I’ll reply with questions, a realistic timeline and the best scope for your budget.</p>
+            <p>
+              {founding
+                ? "Apply for a free founding-client build or ask about a paid project. I’ll reply with questions, a realistic timeline and whether it fits the program."
+                : "Send a short brief. I’ll reply with questions, a realistic timeline and the best scope for your budget."}
+            </p>
             <a className="mail" href={`mailto:${site.email}`}>{site.email}</a>
           </div>
-          <ProjectBrief />
+          <ProjectBrief founding={founding} />
         </section>
       </main>
 

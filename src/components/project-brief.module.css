@@ -74,6 +74,27 @@
   font-size: 0.95rem;
 }
 
+.form label.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(57, 208, 255, 0.3);
+  border-radius: 14px;
+  background: rgba(57, 208, 255, 0.06);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.form .consent input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .honeypot {
   position: absolute;
   left: -9999px;

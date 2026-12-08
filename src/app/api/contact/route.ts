@@ -30,7 +30,13 @@ export async function POST(request: Request) {
     deadline: clean(body.deadline, limits.deadline),
     type: clean(body.type, limits.type) || "Not sure yet",
     details: clean(body.details, limits.details),
+    consent: clean(body.consent, 10) === "Yes" ? "Yes" : undefined,
   };
+
+  const isFounding = data.type.startsWith("Founding client");
+  if (isFounding && !data.consent) {
+    return Response.json({ error: "Please accept the founding-client terms to apply for a free build." }, { status: 400 });
+  }
 
   if (!data.name || !emailPattern.test(data.email) || data.details.length < 20) {
     return Response.json({ error: "Please add your name, a valid email and at least 20 characters about the project." }, { status: 400 });
@@ -50,7 +56,7 @@ export async function POST(request: Request) {
       from: process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>",
       to: [process.env.CONTACT_TO_EMAIL || site.email],
       reply_to: data.email,
-      subject: `New project brief from ${data.name}`,
+      subject: `${isFounding ? "[Free build] " : ""}New project brief from ${data.name}`,
       text,
       html: `<h2>New project brief</h2><pre style="font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap">${escapeHtml(text)}</pre>`,
     }),

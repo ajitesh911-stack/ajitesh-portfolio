@@ -6,10 +6,13 @@ import { site } from "@/lib/site";
 import styles from "./project-brief.module.css";
 
 const projectTypes = ["Launch UI (2 days)", "Full-stack MVP (3–4 days)", "Fix & Improve", "Not sure yet"];
+const foundingType = "Founding client — free build";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-export function ProjectBrief() {
+export function ProjectBrief({ founding = false }: { founding?: boolean }) {
+  const types = founding ? [foundingType, ...projectTypes] : projectTypes;
+  const [type, setType] = useState(types[founding ? 0 : 1]);
   const [brief, setBrief] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -34,6 +37,7 @@ export function ProjectBrief() {
       if (!response.ok) throw new Error(result.error || "Could not send right now.");
       setStatus("sent");
       form.reset();
+      setType(types[founding ? 0 : 1]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send right now.");
       setStatus("error");
@@ -73,8 +77,8 @@ export function ProjectBrief() {
       </div>
       <label>
         Project type
-        <select name="type" defaultValue={projectTypes[1]}>
-          {projectTypes.map((item) => <option key={item}>{item}</option>)}
+        <select name="type" value={type} onChange={(event) => setType(event.target.value)}>
+          {types.map((item) => <option key={item}>{item}</option>)}
         </select>
       </label>
       <label>
@@ -87,6 +91,15 @@ export function ProjectBrief() {
           placeholder="Who will use it, the main screens, the data you need and any examples you like."
         />
       </label>
+      {type === foundingType && (
+        <label className={styles.consent}>
+          <input type="checkbox" name="consent" value="Yes" required />
+          <span>
+            I’m happy to give an honest testimonial, let you show the project as a case study and join a 15-minute
+            feedback call after launch. I’ll cover any third-party costs such as a domain.
+          </span>
+        </label>
+      )}
       <input className={styles.honeypot} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className={styles.actions}>
         <button className="button primary" type="submit" disabled={status === "sending"}>
